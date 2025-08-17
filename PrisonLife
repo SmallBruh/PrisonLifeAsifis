@@ -164,23 +164,68 @@ end
 
 -- Section 5
 do
-    local hipToggle = false
-    local defaultHipHeight = 0
-
-    CreateButton('Toggle HipHeight 7', function()
-        hipToggle = not hipToggle
-        for _, playerModel in pairs(workspace:GetChildren()) do
-            if playerModel:FindFirstChildOfClass('Humanoid') then
-                local humanoid = playerModel:FindFirstChildOfClass('Humanoid')
-                humanoid.HipHeight = hipToggle and 7 or defaultHipHeight
-            end
+    local buttonName = 'Get AK-47 Automatically'
+    local function onClick()
+        local giverModel = workspace:FindFirstChild('Prison_ITEMS')
+            and workspace.Prison_ITEMS:FindFirstChild('giver')
+            and workspace.Prison_ITEMS.giver:FindFirstChild('AK-47')
+        if not giverModel then
+            return
         end
-        print(
-            'HipHeight '
-                .. (hipToggle and 'set to 7' or 'reset to default')
-                .. '!'
-        )
-    end)
+
+        local itemPickup = giverModel:FindFirstChild('ITEMPICKUP')
+        if not itemPickup then
+            return
+        end
+
+        local character = LocalPlayer.Character
+        local humanoidRoot = character
+            and character:FindFirstChild('HumanoidRootPart')
+        if not humanoidRoot then
+            return
+        end
+
+        local backpack = LocalPlayer:WaitForChild('Backpack')
+        local originalCFrame = humanoidRoot.CFrame
+
+        -- Teleport player above ITEMPICKUP
+        humanoidRoot.CFrame = itemPickup.CFrame + Vector3.new(0, 3, 0)
+
+        -- Create a waiting label
+        local screenGui = Instance.new('ScreenGui')
+        screenGui.Name = 'PickupLabel'
+        screenGui.Parent = LocalPlayer:WaitForChild('PlayerGui')
+
+        local label = Instance.new('TextLabel')
+        label.Size = UDim2.new(0, 400, 0, 50)
+        label.Position = UDim2.new(0.5, -200, 0.1, 0)
+        label.BackgroundTransparency = 0.5
+        label.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+        label.TextColor3 = Color3.fromRGB(255, 255, 255)
+        label.Font = Enum.Font.GothamBold
+        label.TextSize = 24
+        label.Text = 'Waiting for AK-47...'
+        label.Parent = screenGui
+
+        -- Wait until AK-47 is in inventory
+        local itemReceived = false
+        while not itemReceived do
+            for _, tool in ipairs(backpack:GetChildren()) do
+                if tool.Name == 'AK-47' then
+                    itemReceived = true
+                    break
+                end
+            end
+            wait(0.1)
+        end
+
+        -- Remove label
+        screenGui:Destroy()
+
+        -- Teleport back
+        humanoidRoot.CFrame = originalCFrame
+    end
+    CreateButton(buttonName, onClick)
 end
 
 -- Section 6
