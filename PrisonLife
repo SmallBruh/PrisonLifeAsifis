@@ -1,0 +1,359 @@
+-- Services
+local Players = game:GetService('Players')
+local TweenService = game:GetService('TweenService')
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild('PlayerGui')
+
+-- ScreenGui
+local ScreenGui = Instance.new('ScreenGui')
+ScreenGui.Name = 'CustomPanel'
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = PlayerGui
+
+-- Main Frame
+local MainFrame = Instance.new('Frame')
+MainFrame.Size = UDim2.new(0, 350, 0, 450)
+MainFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local corner = Instance.new('UICorner')
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = MainFrame
+
+-- Title Bar
+local TitleBar = Instance.new('Frame')
+TitleBar.Size = UDim2.new(1, 0, 0, 35)
+TitleBar.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = MainFrame
+
+local TitleText = Instance.new('TextLabel')
+TitleText.Size = UDim2.new(1, -70, 1, 0)
+TitleText.Position = UDim2.new(0, 10, 0, 0)
+TitleText.Text = 'Prison Life Hub -Made By Asifis-'
+TitleText.Font = Enum.Font.GothamBold
+TitleText.TextSize = 16
+TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleText.BackgroundTransparency = 1
+TitleText.TextXAlignment = Enum.TextXAlignment.Left
+TitleText.Parent = TitleBar
+
+local MinButton = Instance.new('TextButton')
+MinButton.Size = UDim2.new(0, 30, 1, 0)
+MinButton.Position = UDim2.new(1, -65, 0, 0)
+MinButton.Text = '-'
+MinButton.Font = Enum.Font.GothamBold
+MinButton.TextSize = 18
+MinButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinButton.BackgroundTransparency = 1
+MinButton.Parent = TitleBar
+
+local CloseButton = Instance.new('TextButton')
+CloseButton.Size = UDim2.new(0, 30, 1, 0)
+CloseButton.Position = UDim2.new(1, -35, 0, 0)
+CloseButton.Text = 'X'
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.TextSize = 18
+CloseButton.TextColor3 = Color3.fromRGB(255, 80, 80)
+CloseButton.BackgroundTransparency = 1
+CloseButton.Parent = TitleBar
+
+-- Scrolling Frame
+local ScrollFrame = Instance.new('ScrollingFrame')
+ScrollFrame.Size = UDim2.new(1, -10, 1, -45)
+ScrollFrame.Position = UDim2.new(0, 5, 0, 40)
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 1000)
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.ScrollBarThickness = 6
+ScrollFrame.Parent = MainFrame
+
+local Layout = Instance.new('UIListLayout')
+Layout.Padding = UDim.new(0, 10)
+Layout.SortOrder = Enum.SortOrder.LayoutOrder
+Layout.Parent = ScrollFrame
+
+-- Function to create buttons
+local function CreateButton(buttonName, onClick)
+    local Button = Instance.new('TextButton')
+    Button.Size = UDim2.new(1, -10, 0, 40)
+    Button.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    Button.Text = buttonName
+    Button.Font = Enum.Font.Gotham
+    Button.TextSize = 16
+    Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Button.Parent = ScrollFrame
+
+    local bCorner = Instance.new('UICorner')
+    bCorner.CornerRadius = UDim.new(0, 8)
+    bCorner.Parent = Button
+
+    Button.MouseButton1Click:Connect(function()
+        pcall(onClick)
+    end)
+end
+
+-- ===== 10 Button Sections =====
+
+-- Section 1
+do
+    local buttonName = 'Destroy ALL Doors'
+    local function onClick()
+        if workspace:FindFirstChild('Doors') then
+            workspace.Doors:Destroy()
+        end
+        if workspace:FindFirstChild('Prison_Fences') then
+            workspace.Prison_Fences:Destroy()
+        end
+    end
+    CreateButton(buttonName, onClick)
+end
+
+-- Section 2
+do
+    local buttonName = 'No Taze might not work anymore'
+    local function onClick()
+        if
+            workspace:FindFirstChild('Remote')
+            and workspace.Remote:FindFirstChild('tazePlayer')
+        then
+            workspace.Remote.tazePlayer:Destroy()
+        end
+    end
+    CreateButton(buttonName, onClick)
+end
+
+-- Section 3
+do
+    local buttonName = 'No Arrest might now work anymore'
+    local function onClick()
+        if
+            workspace:FindFirstChild('Remote')
+            and workspace.Remote:FindFirstChild('arrest')
+        then
+            workspace.Remote.arrest:Destroy()
+        end
+    end
+    CreateButton(buttonName, onClick)
+end
+
+-- Section 4
+do
+    local buttonName = 'Teleport to Criminals Spawn'
+    local function onClick()
+        local criminalSpawns = workspace:FindFirstChild('Criminals Spawn')
+        if criminalSpawns then
+            local spawnList = criminalSpawns:GetChildren()
+            if #spawnList > 0 then
+                local randomSpawn = spawnList[math.random(1, #spawnList)]
+                local character = LocalPlayer.Character
+                if
+                    character and character:FindFirstChild('HumanoidRootPart')
+                then
+                    character.HumanoidRootPart.CFrame = randomSpawn.CFrame
+                        + Vector3.new(0, 3, 0)
+                end
+            end
+        end
+    end
+    CreateButton(buttonName, onClick)
+end
+
+-- Section 5
+do
+    local hipToggle = false
+    local defaultHipHeight = 0
+
+    CreateButton('Toggle HipHeight 7', function()
+        hipToggle = not hipToggle
+        for _, playerModel in pairs(workspace:GetChildren()) do
+            if playerModel:FindFirstChildOfClass('Humanoid') then
+                local humanoid = playerModel:FindFirstChildOfClass('Humanoid')
+                humanoid.HipHeight = hipToggle and 7 or defaultHipHeight
+            end
+        end
+        print(
+            'HipHeight '
+                .. (hipToggle and 'set to 7' or 'reset to default')
+                .. '!'
+        )
+    end)
+end
+
+-- Section 6
+do
+    local buttonName = 'Super Speed'
+    local speedEnabled = false
+    local superSpeed = 100
+    local originalSpeed = nil
+
+    local function onClick()
+        local character = LocalPlayer.Character
+        if not character then
+            return
+        end
+        local humanoid = character:FindFirstChild('Humanoid')
+        if not humanoid then
+            return
+        end
+
+        if not speedEnabled then
+            -- Save original walkspeed
+            originalSpeed = humanoid.WalkSpeed
+            speedEnabled = true
+            print('Super Speed Enabled')
+
+            -- Keep speed persistent
+            spawn(function()
+                while speedEnabled and humanoid.Parent do
+                    humanoid.WalkSpeed = superSpeed
+                    wait(0.1)
+                end
+            end)
+        else
+            -- Restore original speed
+            speedEnabled = false
+            humanoid.WalkSpeed = originalSpeed or 16
+            print('Super Speed Disabled')
+        end
+    end
+
+    CreateButton(buttonName, onClick)
+end
+
+-- Section 7
+do
+    local buttonName = 'Low Gravity (50)'
+    local gravityEnabled = false
+    local originalGravity = workspace.Gravity
+
+    local function onClick()
+        if not gravityEnabled then
+            -- Set gravity to 50
+            workspace.Gravity = 50
+            gravityEnabled = true
+            print('Gravity set to 50')
+        else
+            -- Restore original gravity
+            workspace.Gravity = originalGravity or 196.2
+            gravityEnabled = false
+            print('Gravity restored')
+        end
+    end
+
+    CreateButton(buttonName, onClick)
+end
+
+-- Section 8: Take All Tools
+do
+    CreateButton('Take All Tools', function()
+        local player = game.Players.LocalPlayer
+        local backpack = player:WaitForChild('Backpack')
+        local toolsFolder = game:GetService('ReplicatedStorage')
+            :FindFirstChild('Tools')
+        if not toolsFolder then
+            warn('No Tools folder found in ReplicatedStorage')
+            return
+        end
+
+        for _, tool in pairs(toolsFolder:GetChildren()) do
+            if tool:IsA('Tool') then
+                tool:Clone().Parent = backpack
+            end
+        end
+
+        print('All tools copied to your Backpack!')
+    end)
+end
+
+-- Section 9: Super Jump
+do
+    local jumpToggle = false
+    local defaultJumpPower = 50 -- Roblox default JumpPower
+
+    CreateButton('Super Jump', function()
+        jumpToggle = not jumpToggle
+        local character = game.Players.LocalPlayer.Character
+        if not character then
+            return
+        end
+        local humanoid = character:FindFirstChildOfClass('Humanoid')
+        if not humanoid then
+            return
+        end
+
+        humanoid.JumpPower = jumpToggle and 100 or defaultJumpPower
+        print(
+            'JumpPower ' .. (jumpToggle and 'set to 100' or 'reset to default')
+        )
+    end)
+end
+
+-- Section 10
+do
+    local noclipEnabled = false
+
+    CreateButton('Noclip', function()
+        noclipEnabled = not noclipEnabled
+        local player = game.Players.LocalPlayer
+        local character = player.Character
+        if not character then
+            return
+        end
+
+        if noclipEnabled then
+            -- Turn off collisions
+            for _, part in pairs(character:GetDescendants()) do
+                if part:IsA('BasePart') then
+                    part.CanCollide = false
+                end
+            end
+            print('Noclip Enabled')
+        else
+            -- Move character slightly up to prevent clipping
+            local hrp = character:FindFirstChild('HumanoidRootPart')
+            if hrp then
+                hrp.CFrame = hrp.CFrame + Vector3.new(0, 3, 0)
+            end
+            -- Gradually restore collisions
+            for _, part in pairs(character:GetDescendants()) do
+                if part:IsA('BasePart') then
+                    part.CanCollide = true
+                end
+            end
+            print('Noclip Disabled')
+        end
+    end)
+end
+
+-- Minimize Toggle
+local minimized = false
+MinButton.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    local tween = TweenService:Create(
+        MainFrame,
+        TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {
+            Size = minimized and UDim2.new(0, 350, 0, 35)
+                or UDim2.new(0, 350, 0, 450),
+        }
+    )
+    tween:Play()
+end)
+
+-- Close Button
+CloseButton.MouseButton1Click:Connect(function()
+    MainFrame:Destroy()
+end)
+
+-- Open Animation
+MainFrame.Size = UDim2.new(0, 0, 0, 0)
+local openTween = TweenService:Create(
+    MainFrame,
+    TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+    { Size = UDim2.new(0, 350, 0, 450) }
+)
+openTween:Play()
